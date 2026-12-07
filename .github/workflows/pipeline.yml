@@ -1,0 +1,47 @@
+name: My First Pipeline
+
+# 1. WHEN TO RUN: Trigger this whenever code is pushed to dev, qa, or main
+on:
+  push:
+    branches: [ dev, qa, main ]
+
+jobs:
+  # JOB 1: Check the code first
+  test-code:
+    runs-on: ubuntu-latest # GitHub gives you a free temporary Linux computer
+    steps:
+      - name: Download my code
+        uses: actions/checkout@v4
+
+      - name: Run a basic check
+        run: echo "Testing code... Everything looks good!"
+
+  # JOB 2: Deploy to DEV (Only runs if you pushed to 'dev')
+  deploy-to-dev:
+    needs: test-code # Wait for Job 1 to pass
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    environment: dev # Connects to your 'dev' secrets
+    steps:
+      - name: Deploy to Dev
+        run: echo "Deploying to DEV using secret ${{ secrets.SERVER_PASSWORD }}"
+
+  # JOB 3: Deploy to QA (Only runs if you pushed to 'qa')
+  deploy-to-qa:
+    needs: test-code
+    if: github.ref == 'refs/heads/qa'
+    runs-on: ubuntu-latest
+    environment: qa
+    steps:
+      - name: Deploy to QA
+        run: echo "Deploying to QA using secret ${{ secrets.SERVER_PASSWORD }}"
+
+  # JOB 4: Deploy to PROD (Only runs if you pushed to 'main')
+  deploy-to-prod:
+    needs: test-code
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Deploy to Prod
+        run: echo "Deploying to LIVE PRODUCTION!"
